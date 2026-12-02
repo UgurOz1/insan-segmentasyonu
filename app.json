@@ -1,14 +1,19 @@
 {
   "expo": {
-    "name": "mobil",
-    "slug": "mobil",
+    "name": "İnsan Segmentasyonu",
+    "slug": "insan-segmentasyonu",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobil",
-    "userInterfaceStyle": "automatic",
+    "scheme": "insanseg",
+    "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.insanseg.demo2026",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -31,6 +36,14 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      "react-native-fast-tflite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Fotoğraflarınızdaki insanı ayırmak için galerinize erişmemiz gerekiyor.",
+          "cameraPermission": "İnsanı ayırmak için fotoğraf çekmek üzere kameranıza erişmemiz gerekiyor."
         }
       ]
     ],
