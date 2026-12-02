@@ -1,6 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSegModel } from '@/model/ModelProvider';
 
@@ -36,43 +37,72 @@ export default function Index() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.baslik}>İnsan Segmentasyonu</Text>
-      <Text style={styles.alt}>Arka planı bulanıklaştır</Text>
-
-      {plugin.state === 'loading' && (
-        <View style={styles.durum}>
-          <ActivityIndicator />
-          <Text>Model yükleniyor…</Text>
+    <SafeAreaView style={styles.kap}>
+      <View style={styles.ust}>
+        <View style={styles.rozet}>
+          <Text style={styles.rozetYazi}>Cihaz üzerinde yapay zekâ</Text>
         </View>
-      )}
-      {plugin.state === 'error' && (
-        <Text style={styles.hata}>Model yüklenemedi: {String(plugin.error)}</Text>
-      )}
+        <Text style={styles.baslik}>İnsan Segmentasyonu</Text>
+        <Text style={styles.alt}>
+          Fotoğraftaki insanı bulur, arka planı bulanıklaştırır. Her şey telefonunda çalışır, internet
+          gerekmez.
+        </Text>
+      </View>
 
-      <Pressable
-        style={[styles.dugme, !hazir && styles.pasif]}
-        disabled={!hazir}
-        onPress={() => sec('kamera')}>
-        <Text style={styles.dugmeYazi}>Fotoğraf Çek</Text>
-      </Pressable>
-      <Pressable
-        style={[styles.dugme, !hazir && styles.pasif]}
-        disabled={!hazir}
-        onPress={() => sec('galeri')}>
-        <Text style={styles.dugmeYazi}>Galeriden Seç</Text>
-      </Pressable>
-    </View>
+      <View style={styles.alt2}>
+        {plugin.state === 'loading' && (
+          <View style={styles.durum}>
+            <ActivityIndicator />
+            <Text style={styles.durumYazi}>Model yükleniyor…</Text>
+          </View>
+        )}
+        {plugin.state === 'error' && (
+          <Text style={styles.hata}>Model yüklenemedi: {String(plugin.error)}</Text>
+        )}
+
+        <Pressable
+          style={({ pressed }) => [styles.dugme, !hazir && styles.pasif, pressed && styles.basili]}
+          disabled={!hazir}
+          onPress={() => sec('kamera')}>
+          <Text style={styles.dugmeYazi}>Fotoğraf Çek</Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [
+            styles.dugme,
+            styles.ikincil,
+            !hazir && styles.pasif,
+            pressed && styles.basili,
+          ]}
+          disabled={!hazir}
+          onPress={() => sec('galeri')}>
+          <Text style={[styles.dugmeYazi, styles.ikincilYazi]}>Galeriden Seç</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 16, backgroundColor: '#fff' },
-  baslik: { fontSize: 28, fontWeight: '700', textAlign: 'center' },
-  alt: { fontSize: 16, textAlign: 'center', color: '#555', marginBottom: 24 },
+  kap: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 24, justifyContent: 'space-between' },
+  ust: { flex: 1, justifyContent: 'center', gap: 12 },
+  rozet: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#E6F1FE',
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+  },
+  rozetYazi: { color: '#208AEF', fontSize: 13, fontWeight: '600' },
+  baslik: { fontSize: 34, fontWeight: '800', color: '#111' },
+  alt: { fontSize: 16, lineHeight: 23, color: '#555' },
+  alt2: { gap: 12, paddingBottom: 24 },
   durum: { flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center' },
+  durumYazi: { color: '#555' },
   hata: { color: '#B00020', textAlign: 'center' },
-  dugme: { backgroundColor: '#208AEF', padding: 16, borderRadius: 12, alignItems: 'center' },
+  dugme: { backgroundColor: '#208AEF', paddingVertical: 17, borderRadius: 14, alignItems: 'center' },
+  ikincil: { backgroundColor: '#E6F1FE' },
   pasif: { opacity: 0.4 },
+  basili: { opacity: 0.75 },
   dugmeYazi: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  ikincilYazi: { color: '#208AEF' },
 });

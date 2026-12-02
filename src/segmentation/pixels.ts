@@ -72,3 +72,12 @@ export function fitRect(
   const height = imgH * olcek;
   return { x: (boxW - width) / 2, y: (boxH - height) / 2, width, height };
 }
+
+export type BlurLevel = 'hafif' | 'orta' | 'guclu';
+
+const BLUR_DIVISOR: Record<BlurLevel, number> = { hafif: 80, orta: 40, guclu: 20 };
+
+/** Arka plan bulanıklık yarıçapı (piksel): görüntü genişliğiyle orantılı, en az 4. */
+export function blurRadius(level: BlurLevel, width: number): number {
+  return Math.max(4, Math.round(width / BLUR_DIVISOR[level]));
+}

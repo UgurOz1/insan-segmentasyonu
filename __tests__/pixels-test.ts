@@ -1,4 +1,5 @@
 import {
+  blurRadius,
   fitRect,
   limitSize,
   maskToRgba,
@@ -69,5 +70,19 @@ describe('fitRect', () => {
 
   test('yatay görüntüyü dikey kutuya sığdırır', () => {
     expect(fitRect(200, 100, 100, 300)).toEqual({ x: 0, y: 125, width: 100, height: 50 });
+  });
+});
+
+describe('blurRadius', () => {
+  test('güçlü düzey, hafiften büyüktür', () => {
+    expect(blurRadius('guclu', 400)).toBeGreaterThan(blurRadius('hafif', 400));
+  });
+
+  test('yarıçap görüntü genişliğiyle orantılı artar', () => {
+    expect(blurRadius('orta', 800)).toBeGreaterThan(blurRadius('orta', 400));
+  });
+
+  test('en az 4 piksel', () => {
+    expect(blurRadius('hafif', 10)).toBe(4);
   });
 });

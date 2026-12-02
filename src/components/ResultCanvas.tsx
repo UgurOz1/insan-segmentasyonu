@@ -1,6 +1,6 @@
 import { Blur, Canvas, Group, Image, Mask, useImage, type SkImage } from '@shopify/react-native-skia';
 
-import { fitRect } from '@/segmentation/pixels';
+import { blurRadius, fitRect, type BlurLevel } from '@/segmentation/pixels';
 
 export type ViewMode = 'orijinal' | 'maske' | 'bulanik';
 
@@ -8,12 +8,13 @@ type Props = {
   uri: string;
   maskImage: SkImage;
   mode: ViewMode;
+  blur: BlurLevel;
   width: number;
   height: number;
 };
 
 /** Orijinal, ham maske ya da "insan net, arka plan bulanık" görünümünü çizer. */
-export function ResultCanvas({ uri, maskImage, mode, width, height }: Props) {
+export function ResultCanvas({ uri, maskImage, mode, blur, width, height }: Props) {
   const foto = useImage(uri);
   if (!foto) {
     return <Canvas style={{ width, height }} />;
@@ -39,7 +40,7 @@ export function ResultCanvas({ uri, maskImage, mode, width, height }: Props) {
         <Group>
           <Group layer>
             <Image image={foto} x={r.x} y={r.y} width={r.width} height={r.height} fit="fill" />
-            <Blur blur={Math.max(8, r.width / 40)} />
+            <Blur blur={blurRadius(blur, r.width)} />
           </Group>
           <Mask
             mode="alpha"
