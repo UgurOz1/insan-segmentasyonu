@@ -1,7 +1,6 @@
 import {
   Blur,
   Canvas,
-  ColorMatrix,
   Group,
   Image,
   Mask,
@@ -14,15 +13,7 @@ import type { RefObject } from 'react';
 
 import { blurRadius, featherRadius, fitRect, type BlurLevel } from '@/segmentation/pixels';
 
-export type ViewMode = 'orijinal' | 'maske' | 'bulanik' | 'renk' | 'siyahbeyaz';
-
-/** Doygunluğu sıfırlayan renk matrisi (siyah-beyaz). */
-const GRI_TON = [
-  0.299, 0.587, 0.114, 0, 0,
-  0.299, 0.587, 0.114, 0, 0,
-  0.299, 0.587, 0.114, 0, 0,
-  0, 0, 0, 1, 0,
-];
+export type ViewMode = 'orijinal' | 'maske' | 'bulanik' | 'renk';
 
 type Props = {
   uri: string;
@@ -49,7 +40,7 @@ export function ResultCanvas({ uri, maskImage, mode, blur, color, width, height,
   const maske = (
     <Image image={maskImage} x={r.x} y={r.y} width={r.width} height={r.height} fit="fill" />
   );
-  const arkaPlanModu = mode === 'bulanik' || mode === 'renk' || mode === 'siyahbeyaz';
+  const arkaPlanModu = mode === 'bulanik' || mode === 'renk';
 
   return (
     <Canvas ref={canvasRef} style={{ width, height }}>
@@ -65,11 +56,6 @@ export function ResultCanvas({ uri, maskImage, mode, blur, color, width, height,
           )}
           {mode === 'renk' && (
             <Rect x={r.x} y={r.y} width={r.width} height={r.height} color={color} />
-          )}
-          {mode === 'siyahbeyaz' && (
-            <Image image={foto} x={r.x} y={r.y} width={r.width} height={r.height} fit="fill">
-              <ColorMatrix matrix={GRI_TON} />
-            </Image>
           )}
           <Mask
             mode="alpha"

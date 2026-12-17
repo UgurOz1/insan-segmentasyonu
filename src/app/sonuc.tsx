@@ -38,7 +38,6 @@ const MODLAR: { id: ViewMode; ad: string }[] = [
   { id: 'maske', ad: 'Maske' },
   { id: 'bulanik', ad: 'Bulanık' },
   { id: 'renk', ad: 'Renk' },
-  { id: 'siyahbeyaz', ad: 'S-B' },
 ];
 
 const DUZEYLER: { id: BlurLevel; ad: string }[] = [
@@ -175,11 +174,10 @@ export default function Sonuc() {
                     ))}
                   </View>
                 )}
-                {(mod === 'orijinal' || mod === 'maske' || mod === 'siyahbeyaz') && (
+                {(mod === 'orijinal' || mod === 'maske') && (
                   <Text style={styles.ipucu}>
                     {mod === 'orijinal' && 'Çekilen fotoğraf, hiçbir işlem uygulanmadan.'}
                     {mod === 'maske' && 'Modelin bulduğu insan bölgesi (beyaz = insan).'}
-                    {mod === 'siyahbeyaz' && 'İnsan renkli kalır, arka plan siyah-beyaz olur.'}
                   </Text>
                 )}
               </View>
