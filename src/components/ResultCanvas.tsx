@@ -67,10 +67,9 @@ export function ResultCanvas({ uri, maskImage, mode, blur, color, width, height,
             <Rect x={r.x} y={r.y} width={r.width} height={r.height} color={color} />
           )}
           {mode === 'siyahbeyaz' && (
-            <Group layer>
-              {resim}
+            <Image image={foto} x={r.x} y={r.y} width={r.width} height={r.height} fit="fill">
               <ColorMatrix matrix={GRI_TON} />
-            </Group>
+            </Image>
           )}
           <Mask
             mode="alpha"
