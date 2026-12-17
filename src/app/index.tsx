@@ -1,10 +1,16 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { ActivityIndicator, Alert, Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Dugme } from '@/components/Dugme';
 import { HeroDemo } from '@/components/HeroDemo';
+import { Zemin } from '@/components/Zemin';
 import { useSegModel } from '@/model/ModelProvider';
+import { renk, yaricap } from '@/theme';
+
+const OZELLIKLER = ['Cihaz üzerinde', 'İnternetsiz', 'Test IoU 0,91'];
 
 export default function Index() {
   const router = useRouter();
@@ -39,73 +45,105 @@ export default function Index() {
   }
 
   return (
-    <SafeAreaView style={styles.kap}>
-      <View style={styles.ust}>
-        <View style={styles.rozet}>
-          <Text style={styles.rozetYazi}>Cihaz üzerinde yapay zekâ</Text>
-        </View>
-        <HeroDemo width={width - 48} />
-        <Text style={styles.baslik}>İnsan Segmentasyonu</Text>
-        <Text style={styles.alt}>
-          Fotoğraftaki insanı bulur, arka planı bulanıklaştırır. Her şey telefonunda çalışır, internet
-          gerekmez.
-        </Text>
-      </View>
-
-      <View style={styles.alt2}>
-        {plugin.state === 'loading' && (
-          <View style={styles.durum}>
-            <ActivityIndicator />
-            <Text style={styles.durumYazi}>Model yükleniyor…</Text>
+    <View style={styles.kok}>
+      <StatusBar style="light" />
+      <Zemin />
+      <SafeAreaView style={styles.kap}>
+        <View style={styles.ust}>
+          <View style={styles.rozet}>
+            <View style={styles.nokta} />
+            <Text style={styles.rozetYazi}>Cihaz üzerinde yapay zekâ</Text>
           </View>
-        )}
-        {plugin.state === 'error' && (
-          <Text style={styles.hata}>Model yüklenemedi: {String(plugin.error)}</Text>
-        )}
 
-        <Pressable
-          style={({ pressed }) => [styles.dugme, !hazir && styles.pasif, pressed && styles.basili]}
-          disabled={!hazir}
-          onPress={() => sec('kamera')}>
-          <Text style={styles.dugmeYazi}>Fotoğraf Çek</Text>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.dugme,
-            styles.ikincil,
-            !hazir && styles.pasif,
-            pressed && styles.basili,
-          ]}
-          disabled={!hazir}
-          onPress={() => sec('galeri')}>
-          <Text style={[styles.dugmeYazi, styles.ikincilYazi]}>Galeriden Seç</Text>
-        </Pressable>
-      </View>
-    </SafeAreaView>
+          <View style={styles.vitrin}>
+            <HeroDemo width={width - 40} />
+          </View>
+
+          <View style={styles.baslikKutu}>
+            <Text style={styles.baslik}>İnsan{'\n'}Segmentasyonu</Text>
+            <Text style={styles.alt}>
+              Fotoğraftaki insanı bulur, arka planı bulanıklaştırır ya da değiştirir.
+            </Text>
+          </View>
+
+          <View style={styles.cipler}>
+            {OZELLIKLER.map((o) => (
+              <View key={o} style={styles.cip}>
+                <Text style={styles.cipYazi}>{o}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.alt2}>
+          {plugin.state === 'loading' && (
+            <View style={styles.durum}>
+              <ActivityIndicator color={renk.soluk} />
+              <Text style={styles.durumYazi}>Model yükleniyor…</Text>
+            </View>
+          )}
+          {plugin.state === 'error' && (
+            <Text style={styles.hata}>Model yüklenemedi: {String(plugin.error)}</Text>
+          )}
+          <Dugme ad="Fotoğraf Çek" simge="camera.fill" disabled={!hazir} onPress={() => sec('kamera')} />
+          <Dugme
+            ad="Galeriden Seç"
+            simge="photo.on.rectangle"
+            tur="ikincil"
+            disabled={!hazir}
+            onPress={() => sec('galeri')}
+          />
+          <Text style={styles.dipnot}>U-Net · MobileNetV2 · TensorFlow Lite</Text>
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  kap: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 24, justifyContent: 'space-between' },
-  ust: { flex: 1, justifyContent: 'center', gap: 12 },
+  kok: { flex: 1, backgroundColor: renk.zemin },
+  kap: { flex: 1, paddingHorizontal: 20, justifyContent: 'space-between' },
+  ust: { gap: 18, paddingTop: 8 },
   rozet: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     alignSelf: 'flex-start',
-    backgroundColor: '#E6F1FE',
-    paddingVertical: 4,
+    backgroundColor: renk.yuzey,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+    paddingVertical: 6,
     paddingHorizontal: 12,
-    borderRadius: 12,
+    borderRadius: yaricap.buyuk,
   },
-  rozetYazi: { color: '#208AEF', fontSize: 13, fontWeight: '600' },
-  baslik: { fontSize: 34, fontWeight: '800', color: '#111' },
-  alt: { fontSize: 16, lineHeight: 23, color: '#555' },
-  alt2: { gap: 12, paddingBottom: 24 },
+  nokta: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#3DDC97' },
+  rozetYazi: { color: renk.yazi, fontSize: 13, fontWeight: '600' },
+  vitrin: {
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+    backgroundColor: renk.yuzey,
+    shadowColor: renk.vurgu,
+    shadowOpacity: 0.35,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 10 },
+  },
+  baslikKutu: { gap: 8 },
+  baslik: { fontSize: 36, lineHeight: 41, fontWeight: '800', color: renk.yazi, letterSpacing: -0.5 },
+  alt: { fontSize: 15, lineHeight: 22, color: renk.soluk },
+  cipler: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  cip: {
+    backgroundColor: renk.yuzey,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+    paddingVertical: 6,
+    paddingHorizontal: 11,
+    borderRadius: yaricap.buyuk,
+  },
+  cipYazi: { color: renk.soluk, fontSize: 12, fontWeight: '600' },
+  alt2: { gap: 12, paddingBottom: 8 },
   durum: { flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center' },
-  durumYazi: { color: '#555' },
-  hata: { color: '#B00020', textAlign: 'center' },
-  dugme: { backgroundColor: '#208AEF', paddingVertical: 17, borderRadius: 14, alignItems: 'center' },
-  ikincil: { backgroundColor: '#E6F1FE' },
-  pasif: { opacity: 0.4 },
-  basili: { opacity: 0.75 },
-  dugmeYazi: { color: '#fff', fontSize: 17, fontWeight: '600' },
-  ikincilYazi: { color: '#208AEF' },
+  durumYazi: { color: renk.soluk },
+  hata: { color: renk.hata, textAlign: 'center' },
+  dipnot: { textAlign: 'center', color: renk.soluk, fontSize: 12, opacity: 0.7, marginTop: 2 },
 });

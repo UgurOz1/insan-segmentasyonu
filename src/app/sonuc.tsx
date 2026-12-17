@@ -1,16 +1,32 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { CanvasRef } from '@shopify/react-native-skia';
+import { SymbolView } from 'expo-symbols';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Dugme } from '@/components/Dugme';
 import { ResultCanvas, type ViewMode } from '@/components/ResultCanvas';
+import { Segment } from '@/components/Segment';
+import { Zemin } from '@/components/Zemin';
 import { useSegModel } from '@/model/ModelProvider';
 import { saveAndShare } from '@/segmentation/export';
 import { fitRect, type BlurLevel } from '@/segmentation/pixels';
 import { prepareImage, segment, type PreparedImage, type SegmentResult } from '@/segmentation/segment';
+import { renk, yaricap } from '@/theme';
 
 const NO_PERSON_RATIO = 0.01;
+const KENAR = 16;
 
 type State =
   | { tip: 'yukleniyor' }
@@ -25,33 +41,19 @@ const MODLAR: { id: ViewMode; ad: string }[] = [
   { id: 'siyahbeyaz', ad: 'S-B' },
 ];
 
-const RENKLER = ['#208AEF', '#1DB954', '#F5A623', '#E5484D', '#111111', '#FFFFFF'];
-
 const DUZEYLER: { id: BlurLevel; ad: string }[] = [
   { id: 'hafif', ad: 'Hafif' },
   { id: 'orta', ad: 'Orta' },
   { id: 'guclu', ad: 'Güçlü' },
 ];
 
-function Segment<T extends string>({
-  secenekler,
-  secili,
-  onSec,
-}: {
-  secenekler: { id: T; ad: string }[];
-  secili: T;
-  onSec: (id: T) => void;
-}) {
+const RENKLER = ['#4C8DFF', '#3DDC97', '#FFB84C', '#FF6B6B', '#111111', '#FFFFFF'];
+
+function Istatistik({ deger, etiket }: { deger: string; etiket: string }) {
   return (
-    <View style={styles.segment}>
-      {secenekler.map((m) => (
-        <Pressable
-          key={m.id}
-          onPress={() => onSec(m.id)}
-          style={[styles.segmentOge, secili === m.id && styles.segmentAktif]}>
-          <Text style={secili === m.id ? styles.segmentAktifYazi : styles.segmentYazi}>{m.ad}</Text>
-        </Pressable>
-      ))}
+    <View style={styles.istat}>
+      <Text style={styles.istatDeger}>{deger}</Text>
+      <Text style={styles.istatEtiket}>{etiket}</Text>
     </View>
   );
 }
@@ -64,7 +66,7 @@ export default function Sonuc() {
   const [durum, setDurum] = useState<State>({ tip: 'yukleniyor' });
   const [mod, setMod] = useState<ViewMode>('bulanik');
   const [duzey, setDuzey] = useState<BlurLevel>('orta');
-  const [renk, setRenk] = useState(RENKLER[0]);
+  const [secilenRenk, setSecilenRenk] = useState(RENKLER[0]);
   const [karsilastir, setKarsilastir] = useState(false);
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const tuval = useRef<CanvasRef>(null);
@@ -93,12 +95,13 @@ export default function Sonuc() {
     };
   }, [uri, plugin.state, plugin]);
 
-  const kutuYuksek = Math.round(width * 1.15);
+  const kutuGenislik = width - 2 * KENAR;
+  const kutuYuksek = Math.round(kutuGenislik * 1.08);
 
   async function kaydet(foto: PreparedImage) {
     setKaydediliyor(true);
     try {
-      await saveAndShare(tuval, fitRect(foto.width, foto.height, width, kutuYuksek));
+      await saveAndShare(tuval, fitRect(foto.width, foto.height, kutuGenislik, kutuYuksek));
     } catch (e) {
       Alert.alert('Kaydedilemedi', e instanceof Error ? e.message : String(e));
     } finally {
@@ -107,114 +110,188 @@ export default function Sonuc() {
   }
 
   return (
-    <SafeAreaView style={styles.kap}>
-      {durum.tip === 'yukleniyor' && (
-        <View style={styles.orta}>
-          <ActivityIndicator size="large" color="#208AEF" />
-          <Text style={styles.bilgi}>Fotoğraf işleniyor…</Text>
+    <View style={styles.kok}>
+      <StatusBar style="light" />
+      <Zemin />
+      <SafeAreaView style={styles.kap}>
+        <View style={styles.baslikSatiri}>
+          <Pressable style={styles.geri} onPress={() => router.back()} hitSlop={10}>
+            <SymbolView name="chevron.left" size={18} tintColor={renk.yazi} />
+          </Pressable>
+          <Text style={styles.baslik}>Sonuç</Text>
+          <View style={styles.geri} />
         </View>
-      )}
-      {durum.tip === 'hata' && (
-        <View style={styles.orta}>
-          <Text style={styles.hata}>İşlem başarısız: {durum.mesaj}</Text>
-        </View>
-      )}
-      {durum.tip === 'hazir' && (
-        <>
-          <ResultCanvas
-            uri={durum.foto.uri}
-            maskImage={durum.sonuc.maskImage}
-            mode={karsilastir ? 'orijinal' : mod}
-            blur={duzey}
-            color={renk}
-            canvasRef={tuval}
-            width={width}
-            height={kutuYuksek}
-          />
-          {durum.sonuc.ratio < NO_PERSON_RATIO && (
-            <Text style={styles.uyari}>İnsan bulunamadı</Text>
-          )}
-          <View style={styles.kontroller}>
-            <Segment secenekler={MODLAR} secili={mod} onSec={setMod} />
-            {mod === 'bulanik' && <Segment secenekler={DUZEYLER} secili={duzey} onSec={setDuzey} />}
-            {mod === 'renk' && (
-              <View style={styles.renkSatiri}>
-                {RENKLER.map((r) => (
-                  <Pressable
-                    key={r}
-                    onPress={() => setRenk(r)}
-                    style={[styles.renkNokta, { backgroundColor: r }, renk === r && styles.renkSecili]}
-                  />
-                ))}
+
+        {durum.tip === 'yukleniyor' && (
+          <View style={styles.orta}>
+            <ActivityIndicator size="large" color={renk.vurgu} />
+            <Text style={styles.bilgi}>Fotoğraf işleniyor…</Text>
+          </View>
+        )}
+
+        {durum.tip === 'hata' && (
+          <View style={styles.orta}>
+            <Text style={styles.hata}>İşlem başarısız: {durum.mesaj}</Text>
+          </View>
+        )}
+
+        {durum.tip === 'hazir' && (
+          <ScrollView contentContainerStyle={styles.icerik} showsVerticalScrollIndicator={false}>
+            <View style={[styles.foto, { width: kutuGenislik, height: kutuYuksek }]}>
+              <ResultCanvas
+                uri={durum.foto.uri}
+                maskImage={durum.sonuc.maskImage}
+                mode={karsilastir ? 'orijinal' : mod}
+                blur={duzey}
+                color={secilenRenk}
+                canvasRef={tuval}
+                width={kutuGenislik}
+                height={kutuYuksek}
+              />
+              {durum.sonuc.ratio < NO_PERSON_RATIO && (
+                <View style={styles.uyari}>
+                  <Text style={styles.uyariYazi}>İnsan bulunamadı</Text>
+                </View>
+              )}
+            </View>
+
+            <View style={styles.panel}>
+              <Segment secenekler={MODLAR} secili={mod} onSec={setMod} />
+
+              <View style={styles.secenek}>
+                {mod === 'bulanik' && <Segment secenekler={DUZEYLER} secili={duzey} onSec={setDuzey} />}
+                {mod === 'renk' && (
+                  <View style={styles.renkSatiri}>
+                    {RENKLER.map((r) => (
+                      <Pressable
+                        key={r}
+                        onPress={() => setSecilenRenk(r)}
+                        style={[
+                          styles.renkNokta,
+                          { backgroundColor: r },
+                          secilenRenk === r && styles.renkSecili,
+                        ]}
+                      />
+                    ))}
+                  </View>
+                )}
+                {(mod === 'orijinal' || mod === 'maske' || mod === 'siyahbeyaz') && (
+                  <Text style={styles.ipucu}>
+                    {mod === 'orijinal' && 'Çekilen fotoğraf, hiçbir işlem uygulanmadan.'}
+                    {mod === 'maske' && 'Modelin bulduğu insan bölgesi (beyaz = insan).'}
+                    {mod === 'siyahbeyaz' && 'İnsan renkli kalır, arka plan siyah-beyaz olur.'}
+                  </Text>
+                )}
               </View>
-            )}
-            <View style={styles.eylemler}>
-              <Pressable
-                style={styles.eylem}
-                onPressIn={() => setKarsilastir(true)}
-                onPressOut={() => setKarsilastir(false)}>
-                <Text style={styles.eylemYazi}>Orijinal (basılı tut)</Text>
-              </Pressable>
-              <Pressable
-                style={[styles.eylem, kaydediliyor && styles.pasif]}
+
+              <View style={styles.istatSatiri}>
+                <Istatistik deger={`${durum.sonuc.inferenceMs} ms`} etiket="Model" />
+                <View style={styles.ayirac} />
+                <Istatistik deger={`${durum.toplamMs} ms`} etiket="Toplam" />
+                <View style={styles.ayirac} />
+                <Istatistik deger={`%${(durum.sonuc.ratio * 100).toFixed(1)}`} etiket="İnsan" />
+              </View>
+
+              <View style={styles.eylemler}>
+                <Pressable
+                  style={styles.basTut}
+                  onPressIn={() => setKarsilastir(true)}
+                  onPressOut={() => setKarsilastir(false)}>
+                  <SymbolView name="eye" size={18} tintColor={renk.yazi} />
+                  <Text style={styles.basTutYazi}>Orijinal (basılı tut)</Text>
+                </Pressable>
+              </View>
+              <Dugme
+                ad={kaydediliyor ? 'Hazırlanıyor…' : 'Kaydet / Paylaş'}
+                simge="square.and.arrow.up"
                 disabled={kaydediliyor}
-                onPress={() => kaydet(durum.foto)}>
-                <Text style={styles.eylemYazi}>{kaydediliyor ? 'Hazırlanıyor…' : 'Kaydet / Paylaş'}</Text>
-              </Pressable>
+                onPress={() => kaydet(durum.foto)}
+              />
             </View>
-          </View>
-          <View style={styles.kart}>
-            <View style={styles.kartHucre}>
-              <Text style={styles.deger}>{durum.sonuc.inferenceMs} ms</Text>
-              <Text style={styles.etiket}>Model</Text>
-            </View>
-            <View style={styles.kartHucre}>
-              <Text style={styles.deger}>{durum.toplamMs} ms</Text>
-              <Text style={styles.etiket}>Toplam</Text>
-            </View>
-            <View style={styles.kartHucre}>
-              <Text style={styles.deger}>%{(durum.sonuc.ratio * 100).toFixed(1)}</Text>
-              <Text style={styles.etiket}>İnsan</Text>
-            </View>
-          </View>
-        </>
-      )}
-      <Pressable style={styles.geri} onPress={() => router.back()}>
-        <Text style={styles.geriYazi}>Yeni fotoğraf</Text>
-      </Pressable>
-    </SafeAreaView>
+          </ScrollView>
+        )}
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  kap: { flex: 1, backgroundColor: '#fff', gap: 12 },
-  orta: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-  bilgi: { textAlign: 'center', fontSize: 14, color: '#333' },
-  hata: { fontSize: 15, color: '#B00020', textAlign: 'center' },
-  uyari: { textAlign: 'center', fontSize: 16, fontWeight: '600', color: '#B00020' },
-  kontroller: { gap: 8, alignItems: 'center' },
-  segment: { flexDirection: 'row', backgroundColor: '#F0F0F0', borderRadius: 12, padding: 3 },
-  segmentOge: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 },
-  segmentAktif: { backgroundColor: '#208AEF' },
-  segmentYazi: { color: '#222' },
-  segmentAktifYazi: { color: '#fff', fontWeight: '600' },
-  renkSatiri: { flexDirection: 'row', gap: 12 },
-  renkNokta: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: '#D0D0D0' },
-  renkSecili: { borderWidth: 3, borderColor: '#208AEF' },
-  eylemler: { flexDirection: 'row', gap: 10 },
-  eylem: { backgroundColor: '#E6F1FE', paddingVertical: 9, paddingHorizontal: 14, borderRadius: 10 },
-  eylemYazi: { color: '#208AEF', fontWeight: '600' },
-  pasif: { opacity: 0.4 },
-  kart: {
+  kok: { flex: 1, backgroundColor: renk.zemin },
+  kap: { flex: 1 },
+  baslikSatiri: {
     flexDirection: 'row',
-    marginHorizontal: 24,
-    paddingVertical: 12,
-    backgroundColor: '#F7F8FA',
-    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: KENAR,
+    paddingVertical: 8,
   },
-  kartHucre: { flex: 1, alignItems: 'center', gap: 2 },
-  deger: { fontSize: 18, fontWeight: '700', color: '#111' },
-  etiket: { fontSize: 12, color: '#777' },
-  geri: { alignSelf: 'center', padding: 12, marginTop: 'auto' },
-  geriYazi: { color: '#208AEF', fontSize: 16, fontWeight: '600' },
+  geri: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  baslik: { color: renk.yazi, fontSize: 18, fontWeight: '700' },
+  orta: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
+  bilgi: { color: renk.soluk, fontSize: 14 },
+  hata: { color: renk.hata, textAlign: 'center', fontSize: 15 },
+  icerik: { paddingHorizontal: KENAR, paddingBottom: 24, gap: 14 },
+  foto: {
+    borderRadius: yaricap.buyuk,
+    overflow: 'hidden',
+    backgroundColor: renk.yuzey,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+  },
+  uyari: {
+    position: 'absolute',
+    bottom: 12,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(255,107,107,0.9)',
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: yaricap.buyuk,
+  },
+  uyariYazi: { color: '#fff', fontWeight: '700' },
+  panel: {
+    gap: 14,
+    backgroundColor: renk.yuzey,
+    borderRadius: yaricap.buyuk,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+    padding: 14,
+  },
+  secenek: { minHeight: 44, justifyContent: 'center' },
+  ipucu: { color: renk.soluk, fontSize: 13, textAlign: 'center' },
+  renkSatiri: { flexDirection: 'row', justifyContent: 'center', gap: 14 },
+  renkNokta: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: renk.cizgi },
+  renkSecili: { borderWidth: 3, borderColor: '#fff' },
+  istatSatiri: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: renk.zemin,
+    borderRadius: yaricap.orta,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+  },
+  istat: { flex: 1, alignItems: 'center', gap: 2 },
+  istatDeger: { color: renk.yazi, fontSize: 18, fontWeight: '800' },
+  istatEtiket: { color: renk.soluk, fontSize: 12 },
+  ayirac: { width: 1, height: 28, backgroundColor: renk.cizgi },
+  eylemler: { flexDirection: 'row' },
+  basTut: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 13,
+    borderRadius: yaricap.kucuk,
+    backgroundColor: renk.yuzey2,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+  },
+  basTutYazi: { color: renk.yazi, fontWeight: '600', fontSize: 15 },
 });
