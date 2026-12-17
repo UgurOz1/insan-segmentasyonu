@@ -1,14 +1,16 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { HeroDemo } from '@/components/HeroDemo';
 import { useSegModel } from '@/model/ModelProvider';
 
 export default function Index() {
   const router = useRouter();
   const plugin = useSegModel();
   const hazir = plugin.state === 'loaded';
+  const { width } = useWindowDimensions();
 
   function izinReddedildi(ne: string) {
     Alert.alert(`${ne} izni gerekli`, 'Ayarlar’dan izin verebilirsiniz.', [
@@ -42,6 +44,7 @@ export default function Index() {
         <View style={styles.rozet}>
           <Text style={styles.rozetYazi}>Cihaz üzerinde yapay zekâ</Text>
         </View>
+        <HeroDemo width={width - 48} />
         <Text style={styles.baslik}>İnsan Segmentasyonu</Text>
         <Text style={styles.alt}>
           Fotoğraftaki insanı bulur, arka planı bulanıklaştırır. Her şey telefonunda çalışır, internet
