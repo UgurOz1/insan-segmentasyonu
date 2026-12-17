@@ -1,4 +1,5 @@
 import {
+  featherRadius,
   blurRadius,
   fitRect,
   limitSize,
@@ -84,5 +85,15 @@ describe('blurRadius', () => {
 
   test('en az 4 piksel', () => {
     expect(blurRadius('hafif', 10)).toBe(4);
+  });
+});
+
+describe('featherRadius', () => {
+  test('geniş görüntüde daha büyük yumuşatma', () => {
+    expect(featherRadius(1200)).toBeGreaterThan(featherRadius(400));
+  });
+
+  test('en az 1 piksel', () => {
+    expect(featherRadius(10)).toBe(1);
   });
 });

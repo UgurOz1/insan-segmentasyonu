@@ -60,13 +60,15 @@ export function limitSize(
   return { width: Math.round(width * olcek), height: Math.round(height * olcek) };
 }
 
+export type Rect = { x: number; y: number; width: number; height: number };
+
 /** Görüntüyü kutuya oranını bozmadan sığdırır ve ortalar. */
 export function fitRect(
   imgW: number,
   imgH: number,
   boxW: number,
   boxH: number,
-): { x: number; y: number; width: number; height: number } {
+): Rect {
   const olcek = Math.min(boxW / imgW, boxH / imgH);
   const width = imgW * olcek;
   const height = imgH * olcek;
@@ -80,4 +82,9 @@ const BLUR_DIVISOR: Record<BlurLevel, number> = { hafif: 80, orta: 40, guclu: 20
 /** Arka plan bulanıklık yarıçapı (piksel): görüntü genişliğiyle orantılı, en az 4. */
 export function blurRadius(level: BlurLevel, width: number): number {
   return Math.max(4, Math.round(width / BLUR_DIVISOR[level]));
+}
+
+/** Maske kenarı yumuşatma yarıçapı (piksel): görüntü genişliğiyle orantılı, en az 1. */
+export function featherRadius(width: number): number {
+  return Math.max(1, Math.round(width / 200));
 }

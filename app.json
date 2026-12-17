@@ -49,7 +49,8 @@
           "photosPermission": "Fotoğraflarınızdaki insanı ayırmak için galerinize erişmemiz gerekiyor.",
           "cameraPermission": "İnsanı ayırmak için fotoğraf çekmek üzere kameranıza erişmemiz gerekiyor."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

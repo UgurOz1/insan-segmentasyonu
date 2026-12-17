@@ -1,11 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import type { CanvasRef } from '@shopify/react-native-skia';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ResultCanvas, type ViewMode } from '@/components/ResultCanvas';
 import { useSegModel } from '@/model/ModelProvider';
-import type { BlurLevel } from '@/segmentation/pixels';
+import { saveAndShare } from '@/segmentation/export';
+import { fitRect, type BlurLevel } from '@/segmentation/pixels';
 import { prepareImage, segment, type PreparedImage, type SegmentResult } from '@/segmentation/segment';
 
 const NO_PERSON_RATIO = 0.01;
@@ -19,7 +21,11 @@ const MODLAR: { id: ViewMode; ad: string }[] = [
   { id: 'orijinal', ad: 'Orijinal' },
   { id: 'maske', ad: 'Maske' },
   { id: 'bulanik', ad: 'Bulanık' },
+  { id: 'renk', ad: 'Renk' },
+  { id: 'siyahbeyaz', ad: 'S-B' },
 ];
+
+const RENKLER = ['#208AEF', '#1DB954', '#F5A623', '#E5484D', '#111111', '#FFFFFF'];
 
 const DUZEYLER: { id: BlurLevel; ad: string }[] = [
   { id: 'hafif', ad: 'Hafif' },
@@ -58,6 +64,10 @@ export default function Sonuc() {
   const [durum, setDurum] = useState<State>({ tip: 'yukleniyor' });
   const [mod, setMod] = useState<ViewMode>('bulanik');
   const [duzey, setDuzey] = useState<BlurLevel>('orta');
+  const [renk, setRenk] = useState(RENKLER[0]);
+  const [karsilastir, setKarsilastir] = useState(false);
+  const [kaydediliyor, setKaydediliyor] = useState(false);
+  const tuval = useRef<CanvasRef>(null);
 
   useEffect(() => {
     if (plugin.state !== 'loaded' || !uri) {
@@ -85,6 +95,17 @@ export default function Sonuc() {
 
   const kutuYuksek = Math.round(width * 1.15);
 
+  async function kaydet(foto: PreparedImage) {
+    setKaydediliyor(true);
+    try {
+      await saveAndShare(tuval, fitRect(foto.width, foto.height, width, kutuYuksek));
+    } catch (e) {
+      Alert.alert('Kaydedilemedi', e instanceof Error ? e.message : String(e));
+    } finally {
+      setKaydediliyor(false);
+    }
+  }
+
   return (
     <SafeAreaView style={styles.kap}>
       {durum.tip === 'yukleniyor' && (
@@ -103,8 +124,10 @@ export default function Sonuc() {
           <ResultCanvas
             uri={durum.foto.uri}
             maskImage={durum.sonuc.maskImage}
-            mode={mod}
+            mode={karsilastir ? 'orijinal' : mod}
             blur={duzey}
+            color={renk}
+            canvasRef={tuval}
             width={width}
             height={kutuYuksek}
           />
@@ -114,6 +137,31 @@ export default function Sonuc() {
           <View style={styles.kontroller}>
             <Segment secenekler={MODLAR} secili={mod} onSec={setMod} />
             {mod === 'bulanik' && <Segment secenekler={DUZEYLER} secili={duzey} onSec={setDuzey} />}
+            {mod === 'renk' && (
+              <View style={styles.renkSatiri}>
+                {RENKLER.map((r) => (
+                  <Pressable
+                    key={r}
+                    onPress={() => setRenk(r)}
+                    style={[styles.renkNokta, { backgroundColor: r }, renk === r && styles.renkSecili]}
+                  />
+                ))}
+              </View>
+            )}
+            <View style={styles.eylemler}>
+              <Pressable
+                style={styles.eylem}
+                onPressIn={() => setKarsilastir(true)}
+                onPressOut={() => setKarsilastir(false)}>
+                <Text style={styles.eylemYazi}>Orijinal (basılı tut)</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.eylem, kaydediliyor && styles.pasif]}
+                disabled={kaydediliyor}
+                onPress={() => kaydet(durum.foto)}>
+                <Text style={styles.eylemYazi}>{kaydediliyor ? 'Hazırlanıyor…' : 'Kaydet / Paylaş'}</Text>
+              </Pressable>
+            </View>
           </View>
           <View style={styles.kart}>
             <View style={styles.kartHucre}>
@@ -146,10 +194,17 @@ const styles = StyleSheet.create({
   uyari: { textAlign: 'center', fontSize: 16, fontWeight: '600', color: '#B00020' },
   kontroller: { gap: 8, alignItems: 'center' },
   segment: { flexDirection: 'row', backgroundColor: '#F0F0F0', borderRadius: 12, padding: 3 },
-  segmentOge: { paddingVertical: 8, paddingHorizontal: 18, borderRadius: 10 },
+  segmentOge: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 },
   segmentAktif: { backgroundColor: '#208AEF' },
   segmentYazi: { color: '#222' },
   segmentAktifYazi: { color: '#fff', fontWeight: '600' },
+  renkSatiri: { flexDirection: 'row', gap: 12 },
+  renkNokta: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: '#D0D0D0' },
+  renkSecili: { borderWidth: 3, borderColor: '#208AEF' },
+  eylemler: { flexDirection: 'row', gap: 10 },
+  eylem: { backgroundColor: '#E6F1FE', paddingVertical: 9, paddingHorizontal: 14, borderRadius: 10 },
+  eylemYazi: { color: '#208AEF', fontWeight: '600' },
+  pasif: { opacity: 0.4 },
   kart: {
     flexDirection: 'row',
     marginHorizontal: 24,
