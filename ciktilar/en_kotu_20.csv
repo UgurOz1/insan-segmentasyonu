@@ -1,0 +1,21 @@
+dosya,iou,parlaklik,netlik,insan_orani,aci,ortusme,olcek,bulaniklik,not
+ds8_pexels-photo-756565.png,0.2123,37.7,669.3,0.06,havada/baş aşağı,yok,küçük (<%10),net,"Karanlık oda, baş aşağı poz; yalnızca ayakkabı ve sarı giysi bulundu"
+ds6_pexels-photo-266039.png,0.2962,222.0,149.7,0.119,uzanmış,"bitişik nesne (sepet, battaniye)",orta,bulanık (<300),"Beyaz sepet ve battaniye insana katıldı, düşük kontrast"
+ds6_pexels-photo-220436.png,0.4539,105.1,1763.6,0.115,ayakta,bitişik nesne (balonlar),orta,net,Balonlar ve çevresi insana katıldı
+ds6_pexels-photo-313104.png,0.4654,189.0,1659.7,0.152,çömelmiş,hayvan (köpek),orta,net,"Köpek insana katıldı, aradaki boşluk da dolduruldu"
+ds1_pexels-photo-267684.png,0.4701,74.4,1619.6,0.038,uzanmış,yansıma,küçük (<%10),net,Uzanan kişi ve sudaki yansıma; küçük kişi
+ds8_pexels-photo-681995.png,0.4963,104.4,1043.1,0.11,uzanmış,yatak örtüsü (benzer doku),orta,net,Yatakta uzanan kişi; sınırlar örtüyle karışmış görünüyor
+ds12_pexels-photo-274092.png,0.5469,194.3,3243.0,0.017,ayakta,kişi-kişi (iki kişi),küçük (<%10),net,"Çok küçük iki kişi, uzak çekim; tahmin neredeyse yok"
+ds7_pexels-photo-770136.png,0.5613,55.3,973.1,0.072,oturan,kısmi (kayalar),küçük (<%10),net,Kayalık zeminde oturan kişi; sınırlarda hata
+ds6_pexels-photo-720607.png,0.5685,145.1,940.7,0.151,oturan,bitişik nesne (araç tekerleği),orta,net,Tekerlek insana katıldı
+ds6_pexels-photo-175702.png,0.5714,95.2,5872.2,0.081,ayakta,karmaşık arka plan (desenli duvar),küçük (<%10),net,Duvardaki desenden bir parça insana katıldı
+ds8_pexels-photo-681993.png,0.5772,116.9,1556.3,0.016,kuşbakışı,yok,küçük (<%10),net,"Yukarıdan çekim, çok küçük kişi; kaçırıldı"
+ds12_couple-love-bedroom-kissing.png,0.5941,81.1,675.6,0.231,kuşbakışı,kişi-kişi (sarılan çift),orta,net,"İki kişi iç içe, yukarıdan açı; eksik ve taşan bölgeler"
+ds6_pexels-photo-813047.png,0.5967,87.0,4901.2,0.061,ayakta,karmaşık arka plan (kaya dokusu),küçük (<%10),net,Küçük kişi dokulu kayalık önünde; yalnızca bir parçası bulundu
+ds8_pexels-photo-756558_hwzodOVNxT.png,0.6078,111.9,706.0,0.303,uzanmış,bitişik nesne (şişme yatak),büyük,net,"Şişme yatak insana katıldı, parlak renkler"
+ds8_pexels-photo-461586.png,0.6168,66.5,2861.1,0.152,uzanmış,bitişik nesne (sandalye),orta,net,Sandalye insana katıldı
+ds6_pexels-photo-415176.png,0.6191,146.0,1459.6,0.117,havada/baş aşağı,duman,orta,net,Havada atlayış ve renkli duman
+ds3_pexels-photo-590054.png,0.6296,119.2,3033.9,0.2,çömelmiş,bitişik nesne (bisiklet),orta,net,Bisiklet tekerleği ve park demiri insana katıldı
+ds11_pexels-photo-796060.png,0.6394,106.0,2976.8,0.083,çömelmiş,hayvan (koyun),küçük (<%10),net,Koyun insana katıldı
+ds6_pexels-photo-756542.png,0.6526,107.7,1878.4,0.228,ayakta,bitişik nesne (kanepe yastıkları),orta,net,Yastıklar insana taşmış
+ds6_pexels-photo-274593.png,0.6992,136.4,2278.2,0.25,ayakta,yok,büyük,net,Kot giysi bölgesi kaçırıldı (renk/doku benzerliği)

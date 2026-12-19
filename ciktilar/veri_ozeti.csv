@@ -1,0 +1,12 @@
+olcut,deger
+gorsel_sayisi,2667
+dosya_bicimleri,.png
+renk_kipi,"RGB: 2665, RGBA: 1, L: 1"
+genislik_min_medyan_maks,377 / 1200 / 6200
+yukseklik_min_medyan_maks,800 / 800 / 7360
+model_girisi,224x224x3 (RGB)
+maske_etiket_turu,"ikili maske, ham değerler: [0, 255]"
+insan_piksel_orani_ortalama,0.3155
+insan_piksel_orani_min_maks,0.006 / 0.996
+sinif_dagilimi_insan_arka_plan,%31.6 / %68.4
+exif_kamera_bilgisi_olan_ilk300,0

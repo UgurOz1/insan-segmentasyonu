@@ -1,0 +1,29 @@
+ozellik,deger
+python,3.13.16
+tensorflow,2.21.0
+keras,3.13.2
+numpy,2.1.3
+opencv,4.14.0
+albumentations,2.0.8
+donanim,"GPU 0: Tesla T4 (UUID: GPU-8f05f7f0-15db-69a4-dd45-099ae1b5e9ff)
+GPU 1: Tesla T4 (UUID: GPU-49609a7e-4a61-a512-e422-0dace576a952)"
+mod,TAM (adım A + B)
+parametre_sayisi,5417105
+girdi_cikti,"[1,224,224,3] float32 (0-255 RGB) -> [1,224,224,1] float32"
+batch,16
+kayip,BCE + Dice
+optimizer,Adam
+ogrenme_orani_A,1e-3 (kodlayici donuk)
+ogrenme_orani_B,1e-5 (block_10 ve sonrasi acik)
+en_fazla_epoch_A_B,15 / 30
+erken_durdurma,"val_iou, sabir 6"
+dropout,0.3
+tohum,42
+secilen_model,artirmasiz
+tflite_boyut_mb,10.83
+artirmali_egitim_suresi_dk,9.63
+artirmali_dogrulama_iou,0.8978
+artirmali_epoch_sayisi,29
+artirmasiz_egitim_suresi_dk,7.73
+artirmasiz_dogrulama_iou,0.9033
+artirmasiz_epoch_sayisi,24

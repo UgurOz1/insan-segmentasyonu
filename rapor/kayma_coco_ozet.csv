@@ -1,0 +1,13 @@
+grup,goruntu,ort_iou
+tümü,120,0.4614
+tek_buyuk,40,0.7122
+kucuk,40,0.2354
+kalabalik,40,0.4366
+parlaklık düşük,40,0.5487
+parlaklık orta,40,0.4344
+parlaklık yüksek,40,0.4011
+netlik düşük,40,0.5253
+netlik orta,40,0.464
+netlik yüksek,40,0.3948
+karanlık (<75),11,0.6701
+bulanık (netlik<300),11,0.5885

@@ -1,0 +1,10 @@
+ozellik,dilim,goruntu_sayisi,ozellik_ortalama,ort_iou
+parlaklık,düşük,133,73.147,0.8918
+parlaklık,orta,133,125.1168,0.9161
+parlaklık,yüksek,134,174.132,0.9116
+netlik,düşük,133,365.4608,0.9403
+netlik,orta,133,868.2572,0.9091
+netlik,yüksek,134,2196.9294,0.8704
+insan alanı,düşük,133,0.125,0.8497
+insan alanı,orta,133,0.2978,0.9247
+insan alanı,yüksek,134,0.5457,0.9448

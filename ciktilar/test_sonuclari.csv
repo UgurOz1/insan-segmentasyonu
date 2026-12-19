@@ -1,0 +1,4 @@
+yontem,iou,dice,piksel_dogrulugu,precision,recall
+GrabCut (temel yöntem),0.4375,0.5591,0.7847,0.7784,0.4671
+"U-Net (artirmasiz, Keras)",0.9065,0.9469,0.9741,0.9534,0.967
+U-Net (TFLite float16),0.9067,0.947,0.9742,0.9536,0.9673

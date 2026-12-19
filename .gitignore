@@ -1,0 +1,25 @@
+# Windows ayrılmış ad
+nul
+~$*
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Veri seti / COCO fotoğrafları: yeniden dağıtılmaz
+kayma_coco/
+rapor/kayma_coco_en_kotu.png
+ciktilar/ornekler.png
+ciktilar/kalite_ornekleri.png
+ciktilar/en_iyi_5.png
+ciktilar/en_kotu_5.png
+ciktilar/en_kotu_20.png
+ciktilar/gradcam.png
+ciktilar/artirma.png
+ciktilar/on_isleme_denemesi.png
+
+# Kişisel fotoğraflar (altın test, telefon ekran görüntüleri)
+ciktilar/altin/*.jpg
+rapor/ekran/
+
+# Hocanın sınav belgesi
+payla*.docx
